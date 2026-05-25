@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Failure Propagation Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Failure Propagation Simulator</h1>
+    <div class="header-actions">
+      <button id="btn-sample" title="Load a sample topology">Sample topology</button>
+      <button id="btn-save" title="Save to localStorage">Save</button>
+      <button id="btn-load" title="Load from localStorage">Load</button>
+      <button id="btn-export" title="Download as JSON">Export</button>
+      <button id="btn-import" title="Import from JSON file">Import</button>
+      <input id="file-input" type="file" accept="application/json" hidden />
+      <button id="btn-clear" class="danger" title="Remove all nodes">Clear</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="left-panel">
+      <section>
+        <h2>Add node</h2>
+        <div class="node-palette">
+          <button data-type="service" class="palette-btn t-service">Service</button>
+          <button data-type="api" class="palette-btn t-api">API</button>
+          <button data-type="database" class="palette-btn t-database">Database</button>
+          <button data-type="cache" class="palette-btn t-cache">Cache</button>
+          <button data-type="queue" class="palette-btn t-queue">Queue</button>
+          <button data-type="lb" class="palette-btn t-lb">Load Balancer</button>
+          <button data-type="external" class="palette-btn t-external">External</button>
+        </div>
+        <p class="hint">Click a node to select. Shift-click two nodes to connect them (caller &rarr; callee).</p>
+      </section>
+
+      <section>
+        <h2>Edge mode</h2>
+        <label class="toggle">
+          <input type="checkbox" id="edge-mode" />
+          <span>Connect mode (click 2 nodes)</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="critical-edges" checked />
+          <span>New edges are critical</span>
+        </label>
+        <p class="hint">Critical: callee failure kills caller. Optional: callee failure degrades caller.</p>
+      </section>
+
+      <section>
+        <h2>Simulation</h2>
+        <button id="btn-reset" class="primary">Heal all</button>
+        <p class="hint">Select a node and press <kbd>K</kbd> (or click <em>Kill node</em>) to start a cascade.</p>
+      </section>
+    </aside>
+
+    <div id="cy"></div>
+
+    <aside class="right-panel">
+      <section>
+        <h2>Selected</h2>
+        <div id="selected-info" class="empty">Nothing selected</div>
+        <div id="selected-actions" hidden>
+          <label class="field">
+            <span>Label</span>
+            <input id="node-label" type="text" />
+          </label>
+          <label class="field">
+            <span>Base latency (ms)</span>
+            <input id="node-latency" type="number" min="0" step="1" />
+          </label>
+          <div class="action-row">
+            <button id="btn-kill" class="danger">Kill node</button>
+            <button id="btn-delete">Delete</button>
+          </div>
+          <div id="edge-actions" hidden>
+            <label class="toggle">
+              <input type="checkbox" id="edge-critical" />
+              <span>Critical dependency</span>
+            </label>
+            <button id="btn-delete-edge">Delete edge</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Health</h2>
+        <div class="stat-grid">
+          <div class="stat"><span class="dot healthy"></span><strong id="stat-healthy">0</strong><span>healthy</span></div>
+          <div class="stat"><span class="dot degraded"></span><strong id="stat-degraded">0</strong><span>degraded</span></div>
+          <div class="stat"><span class="dot failed"></span><strong id="stat-failed">0</strong><span>failed</span></div>
+        </div>
+        <div class="p99-row">
+          <span>p99 latency</span>
+          <strong id="stat-latency">&mdash; ms</strong>
+        </div>
+      </section>
+
+      <section>
+        <h2>Event log</h2>
+        <ol id="event-log" class="event-log"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Click background to add the selected type. Shift-click two nodes to connect.</span>
+    <span class="kbd-hints"><kbd>K</kbd> kill &middot; <kbd>R</kbd> reset &middot; <kbd>Del</kbd> remove</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
